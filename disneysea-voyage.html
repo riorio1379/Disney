@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOYAGE — ディズニーシー航海日誌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+
+  :root {
+    --sea-deep: #0a2540;
+    --sea-mid: #14456b;
+    --foam: #a9d6e5;
+    --parchment: #f4ead5;
+    --parchment-dark: #e6d5b0;
+    --ink: #2b2417;
+    --ink-soft: #5a4f3a;
+    --gold: #c89b3c;
+    --gold-bright: #e3b54a;
+    --compass-red: #a63a2e;
+    --shadow: rgba(10, 22, 40, 0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Zen Maru Gothic', 'Cormorant Garamond', serif;
+    background: var(--sea-deep);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .ocean-bg {
+    position: fixed; inset: 0; z-index: -2; transition: background 1.4s ease;
+    background: radial-gradient(ellipse at 50% -10%, #1d5a85 0%, var(--sea-deep) 55%, #061a30 100%);
+  }
+  .ocean-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(169,214,229,0.025) 39px, rgba(169,214,229,0.025) 40px);
+    opacity: 0.6;
+  }
+
+  .light-ray {
+    position: fixed; top: -20%; width: 2px; height: 140%;
+    background: linear-gradient(180deg, rgba(227,181,74,0.18), transparent 70%);
+    transform: skewX(-12deg); z-index: -1; animation: drift 22s ease-in-out infinite;
+  }
+  .light-ray:nth-child(2) { left: 18%; animation-delay: 0s; }
+  .light-ray:nth-child(3) { left: 47%; animation-delay: -7s; opacity: 0.6; }
+  .light-ray:nth-child(4) { left: 78%; animation-delay: -13s; opacity: 0.4; }
+  @keyframes drift {
+    0%, 100% { transform: skewX(-12deg) translateX(0); opacity: 0.5; }
+    50% { transform: skewX(-12deg) translateX(40px); opacity: 0.9; }
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+
+  header { text-align: center; padding: 64px 18px 40px; position: relative; }
+  .eyebrow { font-family: 'Cinzel', serif; letter-spacing: 0.42em; font-size: 0.66rem; color: var(--gold-bright); text-transform: uppercase; margin-bottom: 22px; padding-left: 0.42em; }
+  .masthead-title { font-family: 'Cinzel', serif; font-weight: 700; color: var(--foam); font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: 0.95; letter-spacing: 0.06em; text-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+  .masthead-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1rem, 4vw, 1.35rem); color: var(--foam); opacity: 0.82; margin-top: 10px; letter-spacing: 0.04em; }
+  .masthead-jp { font-size: 0.82rem; color: var(--foam); opacity: 0.62; margin-top: 14px; letter-spacing: 0.28em; }
+
+  .compass { width: 64px; height: 64px; margin: 30px auto 0; position: relative; animation: spin-slow 40s linear infinite; }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  .compass svg { width: 100%; height: 100%; display: block; }
+
+  .ledger { background: var(--parchment); border-radius: 4px; margin: 8px auto 40px; padding: 22px 26px; box-shadow: 0 18px 50px var(--shadow); position: relative; max-width: 560px; background-image: radial-gradient(circle at 12% 8%, rgba(200,155,60,0.06), transparent 40%), radial-gradient(circle at 88% 92%, rgba(166,58,46,0.05), transparent 40%); }
+  .ledger::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(90,79,58,0.28); border-radius: 2px; pointer-events: none; }
+  .ledger-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .ledger-label { font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.24em; color: var(--ink-soft); text-transform: uppercase; }
+  .ledger-count { font-family: 'Cinzel', serif; font-weight: 600; font-size: 1.05rem; color: var(--compass-red); }
+  .ledger-count b { font-size: 1.5rem; }
+  .track { height: 10px; background: var(--parchment-dark); border-radius: 20px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(90,79,58,0.3); }
+  .track-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); border-radius: 20px; transition: width 0.6s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 12px rgba(227,181,74,0.6); }
+  .ledger-note { text-align: center; margin-top: 12px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--ink-soft); min-height: 1.4em; }
+
+  .prep-note { background: var(--sea-mid); border: 1px solid rgba(200,155,60,0.3); border-radius: 4px; padding: 18px 22px; margin: 0 auto 40px; max-width: 560px; color: var(--foam); }
+  .prep-note h3 { font-family: 'Cinzel', serif; font-size: 0.74rem; letter-spacing: 0.2em; color: var(--gold-bright); margin-bottom: 12px; text-transform: uppercase; }
+  .prep-item { font-size: 0.9rem; padding: 5px 0; opacity: 0.86; display: flex; gap: 10px; }
+  .prep-item::before { content: '⚓'; opacity: 0.6; }
+
+  .route { position: relative; padding-bottom: 60px; }
+  .route::before { content: ''; position: absolute; left: 27px; top: 20px; bottom: 80px; width: 2px; background: repeating-linear-gradient(180deg, var(--gold) 0 8px, transparent 8px 16px); opacity: 0.55; }
+  .port { position: relative; padding-left: 68px; margin-bottom: 26px; }
+  .node { position: absolute; left: 8px; top: 6px; width: 40px; height: 40px; border-radius: 50%; background: var(--sea-mid); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; box-shadow: 0 0 0 5px rgba(10,22,40,0.6), 0 6px 16px var(--shadow); z-index: 2; }
+
+  .card { background: var(--parchment); border-radius: 4px; box-shadow: 0 12px 34px var(--shadow); overflow: hidden; position: relative; transition: transform 0.3s, box-shadow 0.3s; }
+
+  .scene { width: 100%; height: 132px; display: block; position: relative; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .scene-label { position: absolute; left: 16px; bottom: 12px; font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.78); text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+
+  .card-head { padding: 14px 20px 10px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px; user-select: none; }
+  .card-time { font-family: 'Cinzel', serif; font-size: 0.64rem; letter-spacing: 0.18em; color: var(--compass-red); text-transform: uppercase; font-weight: 600; }
+  .card-port-en { font-family: 'Cinzel', serif; font-weight: 600; font-size: 1.18rem; color: var(--ink); line-height: 1.15; margin-top: 3px; }
+  .card-port-jp { font-size: 0.8rem; color: var(--ink-soft); letter-spacing: 0.08em; margin-top: 2px; }
+  .card-head-text { flex: 1; }
+  .chevron { font-size: 1.1rem; color: var(--ink-soft); transition: transform 0.3s; margin-top: 6px; }
+  .card.open .chevron { transform: rotate(180deg); }
+
+  .card-body { max-height: 0; overflow: hidden; transition: max-height 0.45s cubic-bezier(.2,.8,.2,1); }
+  .card-body-inner { padding: 4px 20px 18px; border-top: 1px dashed rgba(90,79,58,0.3); margin-top: 6px; }
+  .blurb { font-family: 'Cormorant Garamond', serif; font-size: 1.06rem; color: var(--ink-soft); font-style: italic; margin: 12px 0 16px; line-height: 1.5; }
+
+  .task { display: flex; align-items: flex-start; gap: 11px; padding: 9px 0; cursor: pointer; border-bottom: 1px solid rgba(90,79,58,0.12); }
+  .task:last-child { border-bottom: none; }
+  .checkbox { flex-shrink: 0; width: 22px; height: 22px; border: 2px solid var(--ink-soft); border-radius: 3px; margin-top: 1px; position: relative; transition: all 0.2s; background: transparent; }
+  .task.checked .checkbox { background: var(--gold); border-color: var(--gold); }
+  .checkbox::after { content: ''; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid var(--parchment); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s; }
+  .task.checked .checkbox::after { transform: rotate(45deg) scale(1); }
+  .task-text { font-size: 0.96rem; color: var(--ink); transition: all 0.2s; }
+  .task.checked .task-text { text-decoration: line-through; color: var(--ink-soft); opacity: 0.6; }
+  .task-tag { display: inline-block; font-size: 0.66rem; padding: 1px 7px; border-radius: 10px; margin-right: 6px; font-family: 'Cinzel', serif; letter-spacing: 0.06em; vertical-align: middle; position: relative; top: -1px; }
+  .tag-dpa { background: #f3d9d4; color: var(--compass-red); }
+  .tag-eat { background: #e4dcc0; color: #7a6a2e; }
+  .tag-ride { background: #cfe4ec; color: #1a5a78; }
+  .tag-shop { background: #e0d6e8; color: #6a4a7a; }
+  .tag-show { background: #f6e6c8; color: #9a6a1a; }
+
+  .secret { margin-top: 14px; padding: 11px 14px; background: rgba(200,155,60,0.1); border-left: 3px solid var(--gold); border-radius: 0 4px 4px 0; font-size: 0.86rem; color: var(--ink-soft); }
+  .secret b { font-family: 'Cinzel', serif; font-size: 0.66rem; letter-spacing: 0.16em; color: var(--gold); display: block; margin-bottom: 3px; }
+
+  .finale { text-align: center; padding: 30px 24px 70px; color: var(--foam); }
+  .finale-mark { font-size: 2.4rem; margin-bottom: 16px; opacity: 0.9; }
+  .finale h2 { font-family: 'Cinzel', serif; font-weight: 600; letter-spacing: 0.14em; font-size: 1.3rem; margin-bottom: 12px; }
+  .finale p { font-family: 'Cormorant Garamond', serif; font-style: italic; opacity: 0.78; max-width: 440px; margin: 0 auto; font-size: 1.05rem; }
+  .reset-btn { margin-top: 24px; font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.18em; color: var(--foam); background: transparent; border: 1px solid rgba(169,214,229,0.4); padding: 10px 22px; border-radius: 30px; cursor: pointer; transition: all 0.25s; text-transform: uppercase; }
+  .reset-btn:hover { background: rgba(169,214,229,0.12); border-color: var(--foam); }
+  .reset-btn:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+  .spark { position: fixed; width: 8px; height: 8px; pointer-events: none; z-index: 999; border-radius: 50%; }
+
+  @media (prefers-reduced-motion: reduce) { .light-ray, .compass { animation: none; } * { transition: none !important; } }
+  .card:focus-visible, .task:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  footer { text-align: center; padding: 0 18px 40px; color: var(--foam); opacity: 0.4; font-size: 0.72rem; font-family: 'Cormorant Garamond', serif; font-style: italic; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+  <div class="ocean-bg" id="oceanBg"></div>
+  <div class="light-ray"></div>
+  <div class="light-ray"></div>
+  <div class="light-ray"></div>
+
+  <header>
+    <div class="eyebrow">Tokyo DisneySea · Logbook</div>
+    <h1 class="masthead-title">VOYAGE</h1>
+    <div class="masthead-sub">A Day Across Seven Ports of Adventure</div>
+    <div class="masthead-jp">明 日 の 航 海 日 誌</div>
+    <div class="compass" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#c89b3c" stroke-width="1.5" opacity="0.7"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#a9d6e5" stroke-width="0.6" opacity="0.4"/>
+        <polygon points="50,8 56,50 50,46 44,50" fill="#a63a2e"/>
+        <polygon points="50,92 56,50 50,54 44,50" fill="#a9d6e5" opacity="0.8"/>
+        <polygon points="8,50 50,44 46,50 50,56" fill="#c89b3c" opacity="0.7"/>
+        <polygon points="92,50 50,44 54,50 50,56" fill="#c89b3c" opacity="0.7"/>
+        <circle cx="50" cy="50" r="4" fill="#e3b54a"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="ledger">
+      <div class="ledger-head">
+        <span class="ledger-label">本日の冒険記録</span>
+        <span class="ledger-count"><b id="doneCount">0</b> / <span id="totalCount">0</span></span>
+      </div>
+      <div class="track"><div class="track-fill" id="trackFill"></div></div>
+      <div class="ledger-note" id="ledgerNote">出航の準備はいい？タップして冒険を記録しよう。</div>
+    </div>
+
+    <div class="prep-note">
+      <h3>⚓ 出航前の積み込み（前夜まで）</h3>
+      <div class="prep-item">東京ディズニーリゾート・アプリ＋MyDisneyアカウントを準備</div>
+      <div class="prep-item">クレジット／デビット／プリペイドをアプリに登録（PayPay不可）</div>
+      <div class="prep-item">2人分のチケットを登録し、お母様とグループを作成</div>
+      <div class="prep-item">スマホ満充電＋モバイルバッテリー</div>
+    </div>
+
+    <div class="route" id="route"></div>
+  </div>
+
+  <div class="finale" id="finale" style="display:none;">
+    <div class="finale-mark">✦</div>
+    <h2>VOYAGE COMPLETE</h2>
+    <p>七つの港をめぐる一日の航海、おつかれさま。星空の下で見上げた花火を、ずっと覚えていますように。</p>
+    <button class="reset-btn" id="resetBtn">航海をやり直す</button>
+  </div>
+
+  <footer>
+    待ち時間・地図・モバイルオーダーは公式アプリでリアルタイム確認を。<br>
+    時刻はすべて目安です。海の天気と相談しながら、自由に。
+  </footer>
+
+<script>
+  function wave(y, color, op) {
+    return '<path d="M0 ' + y + ' Q 100 ' + (y-6) + ' 200 ' + y + ' T 400 ' + y + ' T 600 ' + y + ' V 140 H0 Z" fill="' + color + '" opacity="' + op + '"/>';
+  }
+
+  function sceneHarborDawn() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c9a0"/><stop offset="0.5" stop-color="#e8a98b"/><stop offset="1" stop-color="#9d7ba0"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyDawn)"/>' +
+      '<circle cx="300" cy="44" r="20" fill="#fff2d8" opacity="0.9"/><circle cx="300" cy="44" r="30" fill="#fff2d8" opacity="0.25"/>' +
+      '<g fill="#5a4466" opacity="0.92"><rect x="20" y="62" width="34" height="50"/><polygon points="20,62 37,48 54,62"/><rect x="58" y="54" width="26" height="58"/><polygon points="58,54 71,42 84,54"/><rect x="90" y="70" width="40" height="42"/><rect x="104" y="40" width="12" height="30"/><rect x="138" y="60" width="30" height="52"/><polygon points="138,60 153,46 168,60"/></g>' +
+      '<g fill="#6b5277" opacity="0.7"><rect x="250" y="74" width="30" height="38"/><rect x="284" y="66" width="36" height="46"/><polygon points="284,66 302,52 320,66"/></g>' +
+      wave(104,'#8a6a8e',0.8) + wave(116,'#6f5278',0.85) + wave(128,'#4a3a5c',0.9) +
+      '<circle cx="180" cy="108" r="1.5" fill="#ffe7c4"/><circle cx="240" cy="120" r="1.5" fill="#ffe7c4"/></svg>';
+  }
+
+  function sceneSpringsMorning() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyMorn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f0"/><stop offset="1" stop-color="#e9f5d8"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyMorn)"/>' +
+      '<circle cx="320" cy="36" r="16" fill="#fffdf0" opacity="0.9"/>' +
+      '<g fill="#7a8b6a" opacity="0.55"><rect x="60" y="40" width="16" height="60"/><polygon points="56,40 68,22 80,40" fill="#8a9b6a"/></g>' +
+      '<path d="M0 90 Q 80 60 160 88 T 400 80 V 132 H0 Z" fill="#6f9a5a" opacity="0.7"/>' +
+      '<path d="M0 104 Q 110 80 220 102 T 400 96 V 132 H0 Z" fill="#4f7a45" opacity="0.85"/>' +
+      '<g fill="#3a5c34"><polygon points="40,112 50,86 60,112"/><polygon points="42,104 50,84 58,104"/><polygon points="100,116 112,84 124,116"/><polygon points="103,106 112,82 121,106"/><polygon points="300,114 311,88 322,114"/><polygon points="340,118 352,90 364,118"/></g>' +
+      wave(122,'#7ec0d8',0.7) + '<rect x="0" y="126" width="400" height="6" fill="#5aa8c4" opacity="0.8"/>' +
+      '<circle cx="200" cy="128" r="1.2" fill="#fff" opacity="0.8"/><circle cx="230" cy="126" r="1" fill="#fff" opacity="0.7"/></svg>';
+  }
+
+  function sceneGondolaMidday() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyNoon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#add8ef"/><stop offset="1" stop-color="#dceefb"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyNoon)"/>' +
+      '<g fill="#d8a76f"><rect x="0" y="46" width="70" height="62"/><rect x="74" y="38" width="60" height="70"/><rect x="138" y="52" width="54" height="56"/></g>' +
+      '<g fill="#c2925a"><rect x="300" y="44" width="60" height="64"/><rect x="364" y="52" width="40" height="56"/></g>' +
+      '<g fill="#a8763f" opacity="0.8"><rect x="14" y="58" width="10" height="14"/><rect x="40" y="58" width="10" height="14"/><rect x="88" y="52" width="10" height="14"/><rect x="112" y="52" width="10" height="14"/><rect x="316" y="56" width="10" height="14"/><rect x="340" y="56" width="10" height="14"/></g>' +
+      '<rect x="0" y="106" width="400" height="26" fill="#4a93b8"/>' + wave(112,'#6cb0cf',0.6) +
+      '<g><path d="M150 118 Q 200 130 250 118 L 246 124 Q 200 134 154 124 Z" fill="#1a1a22"/><path d="M150 118 Q 152 112 158 114" stroke="#1a1a22" stroke-width="2.5" fill="none"/><line x1="200" y1="116" x2="200" y2="98" stroke="#3a3a44" stroke-width="2"/><circle cx="200" cy="96" r="3" fill="#c89b3c"/></g>' +
+      '<rect x="20" y="108" width="6" height="18" fill="#fff" opacity="0.18"/><rect x="90" y="108" width="6" height="18" fill="#fff" opacity="0.18"/></svg>';
+  }
+
+  function scenePierAfternoon() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyAft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ec9e8"/><stop offset="1" stop-color="#cfe6f2"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyAft)"/>' +
+      '<circle cx="60" cy="34" r="14" fill="#fffdf2" opacity="0.85"/>' +
+      '<g fill="#5d7186"><rect x="40" y="40" width="22" height="70"/><rect x="66" y="28" width="26" height="82"/><rect x="96" y="48" width="20" height="62"/><rect x="120" y="36" width="28" height="74"/><rect x="152" y="52" width="22" height="58"/></g>' +
+      '<g fill="#48596b"><rect x="300" y="44" width="24" height="66"/><rect x="328" y="34" width="30" height="76"/><rect x="362" y="50" width="22" height="60"/></g>' +
+      '<g fill="#ffe9a8" opacity="0.7"><rect x="72" y="40" width="5" height="6"/><rect x="82" y="40" width="5" height="6"/><rect x="72" y="54" width="5" height="6"/><rect x="128" y="46" width="5" height="6"/><rect x="138" y="46" width="5" height="6"/><rect x="336" y="46" width="5" height="6"/><rect x="346" y="46" width="5" height="6"/></g>' +
+      '<g fill="#7a4a3a"><rect x="186" y="92" width="70" height="18" rx="3"/><rect x="200" y="78" width="8" height="16"/><rect x="216" y="78" width="8" height="16"/></g>' +
+      '<rect x="0" y="108" width="400" height="24" fill="#3f7fa3"/>' + wave(114,'#5a98ba',0.6) + '</svg>';
+  }
+
+  function sceneVolcano() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyVolc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b27a"/><stop offset="1" stop-color="#c97a5a"/></linearGradient><radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf6a"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyVolc)"/>' +
+      '<polygon points="120,132 200,30 280,132" fill="#5a3a32"/><polygon points="120,132 200,30 215,132" fill="#4a2e28"/>' +
+      '<ellipse cx="200" cy="40" rx="40" ry="22" fill="url(#glow)"/><polygon points="180,38 200,22 220,38" fill="#ff9a3a"/>' +
+      '<path d="M196 36 Q 188 70 178 110" stroke="#ff7a2a" stroke-width="2.5" fill="none" opacity="0.8"/><path d="M206 36 Q 214 66 222 104" stroke="#ff8a3a" stroke-width="2" fill="none" opacity="0.7"/>' +
+      '<circle cx="200" cy="20" r="12" fill="#7a5a52" opacity="0.45"/><circle cx="214" cy="14" r="9" fill="#7a5a52" opacity="0.35"/><circle cx="188" cy="12" r="8" fill="#7a5a52" opacity="0.3"/>' +
+      '<rect x="0" y="116" width="400" height="16" fill="#2a4a5c"/>' + wave(120,'#3a5c6e',0.7) +
+      '<polygon points="40,116 70,96 100,116" fill="#3a2a26"/><polygon points="300,116 330,100 360,116" fill="#3a2a26"/></svg>';
+  }
+
+  function sceneRuinsDusk() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6a25a"/><stop offset="0.6" stop-color="#b56a6a"/><stop offset="1" stop-color="#6a4a7a"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyDusk)"/>' +
+      '<circle cx="80" cy="48" r="18" fill="#ffdca0" opacity="0.85"/>' +
+      '<g fill="#5a6a4a" opacity="0.92"><rect x="150" y="92" width="120" height="40"/><rect x="166" y="74" width="88" height="20"/><rect x="182" y="58" width="56" height="18"/><rect x="198" y="46" width="24" height="14"/></g>' +
+      '<g fill="#4a5a3c" opacity="0.7"><rect x="150" y="92" width="60" height="40"/><rect x="166" y="74" width="44" height="20"/></g>' +
+      '<g fill="#3a5230"><ellipse cx="30" cy="100" rx="40" ry="26"/><ellipse cx="370" cy="104" rx="44" ry="28"/></g>' +
+      '<g fill="#2e4226"><polygon points="20,112 30,80 40,112"/><polygon points="350,116 364,82 378,116"/></g>' +
+      '<rect x="0" y="120" width="400" height="12" fill="#3a5a52" opacity="0.85"/>' +
+      '<circle cx="166" cy="90" r="2.5" fill="#ffb347"/><circle cx="254" cy="90" r="2.5" fill="#ffb347"/></svg>';
+  }
+
+  function sceneFireworks() {
+    return '<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a52"/><stop offset="1" stop-color="#3a2a5c"/></linearGradient></defs>' +
+      '<rect width="400" height="132" fill="url(#skyNight)"/>' +
+      '<g fill="#fff"><circle cx="40" cy="24" r="1"/><circle cx="120" cy="16" r="1.2"/><circle cx="360" cy="30" r="1"/><circle cx="300" cy="18" r="1.2"/><circle cx="220" cy="22" r="0.9"/></g>' +
+      '<g stroke-width="1.5" fill="none" opacity="0.9"><g stroke="#ffd86a"><line x1="110" y1="44" x2="110" y2="28"/><line x1="110" y1="44" x2="124" y2="34"/><line x1="110" y1="44" x2="126" y2="48"/><line x1="110" y1="44" x2="120" y2="60"/><line x1="110" y1="44" x2="100" y2="60"/><line x1="110" y1="44" x2="94" y2="48"/><line x1="110" y1="44" x2="96" y2="34"/></g>' +
+      '<g stroke="#6ad0e8"><line x1="280" y1="38" x2="280" y2="26"/><line x1="280" y1="38" x2="292" y2="30"/><line x1="280" y1="38" x2="294" y2="42"/><line x1="280" y1="38" x2="288" y2="54"/><line x1="280" y1="38" x2="272" y2="54"/><line x1="280" y1="38" x2="266" y2="42"/><line x1="280" y1="38" x2="268" y2="30"/></g>' +
+      '<g stroke="#ff8ab4"><line x1="200" y1="30" x2="200" y2="20"/><line x1="200" y1="30" x2="210" y2="24"/><line x1="200" y1="30" x2="210" y2="36"/><line x1="200" y1="30" x2="190" y2="36"/><line x1="200" y1="30" x2="190" y2="24"/></g></g>' +
+      '<g fill="#fff"><circle cx="110" cy="44" r="2"/><circle cx="280" cy="38" r="1.8"/><circle cx="200" cy="30" r="1.5"/></g>' +
+      '<g fill="#0e1838"><rect x="20" y="84" width="30" height="48"/><polygon points="20,84 35,70 50,84"/><rect x="54" y="92" width="40" height="40"/><rect x="300" y="80" width="34" height="52"/><polygon points="300,80 317,66 334,80"/><rect x="338" y="92" width="46" height="40"/></g>' +
+      '<rect x="0" y="116" width="400" height="16" fill="#16264a"/>' +
+      '<rect x="108" y="116" width="4" height="16" fill="#ffd86a" opacity="0.4"/><rect x="278" y="116" width="4" height="16" fill="#6ad0e8" opacity="0.4"/><rect x="198" y="116" width="4" height="16" fill="#ff8ab4" opacity="0.35"/></svg>';
+  }
+
+  const BG_BY_TIME = {
+    dawn:    'radial-gradient(ellipse at 50% -10%, #4a5a85 0%, #2a3a60 55%, #1a1a3a 100%)',
+    morning: 'radial-gradient(ellipse at 50% -10%, #2d6a95 0%, #14456b 55%, #0a2540 100%)',
+    midday:  'radial-gradient(ellipse at 50% -10%, #2a7fa7 0%, #1a5a85 55%, #0a2f50 100%)',
+    dusk:    'radial-gradient(ellipse at 50% -10%, #7a5a6a 0%, #4a3a5c 55%, #1a1a3a 100%)',
+    night:   'radial-gradient(ellipse at 50% -10%, #1d2a55 0%, #12183a 55%, #060a1f 100%)'
+  };
+
+  const PORTS = [
+    { icon:'🌅', time:'On Arrival · 開園直後', timeOfDay:'dawn', scene:sceneHarborDawn, sceneLabel:'Sunrise over the Harbor',
+      en:'Mediterranean Harbor', jp:'メディテレーニアンハーバー',
+      blurb:'南ヨーロッパの港町。すべての航海はこの玄関口から始まる。',
+      tasks:[{t:'ゲートを抜けたら、アプリでビリーヴ！のDPAを即取得（¥2,500×2人）',tag:'dpa'},{t:'入口の橋で振り返り、ハーバー越しのプロメテウス火山を一望',tag:''}],
+      secret:{label:'Hidden Mickey',text:'石畳や柵の模様に、こっそり隠れミッキー。出航前に1つ見つけてみて。'} },
+    { icon:'🧚', time:'Morning · 午前', timeOfDay:'morning', scene:sceneSpringsMorning, sceneLabel:'The Enchanted Springs',
+      en:'Fantasy Springs', jp:'ファンタジースプリングス',
+      blurb:'魔法の泉が湧くエリア。ピーター・パン、ラプンツェル、アナと雪の女王の世界へ。混む前の朝イチが勝負。',
+      tasks:[{t:'ピーターパン（ネバーランド）を朝イチで',tag:'ride'},{t:'続けてラプンツェルのランタンフェスティバルへ',tag:'ride'},{t:'スナグリーダックリングで昼食（モバイルオーダー可否を確認）',tag:'eat'}],
+      secret:{label:'Motif',text:'ラプンツェルの塔・フックの海賊船・アレンデール城。映画の名場面が立体で再現されている。'} },
+    { icon:'🚣', time:'Midday · 昼', timeOfDay:'midday', scene:sceneGondolaMidday, sceneLabel:'Down the Canal',
+      en:'Venetian Gondolas', jp:'ヴェネツィアン・ゴンドラ',
+      blurb:'ハーバーへ戻り、運河の街をゆく。船頭さんの歌を聴きながら、港町を水上から眺める。',
+      tasks:[{t:'ゴンドラに乗船。運河から見上げる街並みを満喫',tag:'ride'}], secret:null },
+    { icon:'🤠', time:'Early Afternoon · 午後前半', timeOfDay:'midday', scene:scenePierAfternoon, sceneLabel:'The Old Waterfront',
+      en:'American Waterfront', jp:'アメリカンウォーターフロント',
+      blurb:'古き良きアメリカの港町。ウッディとバズ、そしてダッフィー＆フレンズのふるさと。',
+      tasks:[{t:'トイ・ストーリー・マニア！にスタンバイ（ウッディの口から入場）',tag:'ride'},{t:'ダッフィー＆フレンズのグッズやグリーティングを覗く',tag:'shop'}],
+      secret:{label:'Motif',text:'巨大なウッディの口をくぐって入場する瞬間が、このアトラクション最大のモチーフ。'} },
+    { icon:'🌋', time:'Late Afternoon · 午後後半', timeOfDay:'dusk', scene:sceneVolcano, sceneLabel:'The Mountain Awakes',
+      en:'Mysterious Island', jp:'ミステリアスアイランド',
+      blurb:'プロメテウス火山の内部。ジュール・ヴェルヌが描いた冒険小説の世界が、パークの中心で息づく。',
+      tasks:[{t:'センター・オブ・ジ・アースで地底を爆走',tag:'ride'},{t:'（元気があれば）海底2万マイルも同エリアに',tag:'ride'},{t:'餃子ドッグを回収',tag:'eat'}], secret:null },
+    { icon:'🍢', time:'Dusk · 夕方', timeOfDay:'dusk', scene:sceneRuinsDusk, sceneLabel:'Ruins at Golden Hour',
+      en:'Lost River Delta', jp:'ロストリバーデルタ',
+      blurb:'遺跡とジャングルの探検エリア。フード回収とお土産は、夜の混雑が来る前のこの時間に。',
+      tasks:[{t:'ユカタンソーセージドッグを回収',tag:'eat'},{t:'日が落ちる前に、ファンタジースプリングスの25周年・開業記念グッズを購入',tag:'shop'}],
+      secret:{label:'Detour',text:'アラビアンコーストのシンドバッド（アラジンの世界）は待ち時間短めの穴場。寄り道にどうぞ。'} },
+    { icon:'🎆', time:'Night · 夜', timeOfDay:'night', scene:sceneFireworks, sceneLabel:'Sea of Dreams',
+      en:'Harbor Finale', jp:'ハーバーでフィナーレ',
+      blurb:'一日の終わりは、また始まりの港へ。星空の下、海をステージにショーが幕を開ける。',
+      tasks:[{t:'ビリーヴの入場時刻になったら、アプリで二次元コードを表示',tag:'dpa'},{t:'指定エリアでビリーヴ！～シー・オブ・ドリームス～（20:15頃）',tag:'show'},{t:'続けてスパークリング・ジュビリー・ナイト（20:55頃／席取り不要）',tag:'show'}],
+      secret:{label:'Last Order',text:'閉園は21:00。最後にもう一度ハーバーを見渡して、今日の航海を心に刻もう。'} }
+  ];
+
+  const NOTES = ['出航の準備はいい？タップして冒険を記録しよう。','錨を上げた。良い航海を。','順調な船出。海図のとおりに進もう。','半分の港を越えた。風はまだ味方している。','プロメテウス火山が見えてきた。冒険も佳境だ。','日が傾いてきた。最後の港はもうすぐ。','七つ目の港へ。星が出るのを待とう。'];
+  const tagLabels = { dpa:['DPA','tag-dpa'], eat:['FOOD','tag-eat'], ride:['RIDE','tag-ride'], shop:['SHOP','tag-shop'], show:['SHOW','tag-show'] };
+
+  let allTasks = [];
+  PORTS.forEach((p, pi) => p.tasks.forEach((t, ti) => allTasks.push(pi + '-' + ti)));
+  const state = {};
+  const routeEl = document.getElementById('route');
+
+  PORTS.forEach((port, pi) => {
+    const portEl = document.createElement('div');
+    portEl.className = 'port';
+    let tasksHtml = port.tasks.map((task, ti) => {
+      const id = pi + '-' + ti;
+      let tagHtml = '';
+      if (task.tag && tagLabels[task.tag]) { const lt = tagLabels[task.tag]; tagHtml = '<span class="task-tag ' + lt[1] + '">' + lt[0] + '</span>'; }
+      return '<div class="task" data-id="' + id + '" role="checkbox" aria-checked="false" tabindex="0"><div class="checkbox" aria-hidden="true"></div><div class="task-text">' + tagHtml + task.t + '</div></div>';
+    }).join('');
+    let secretHtml = port.secret ? '<div class="secret"><b>✦ ' + port.secret.label + '</b>' + port.secret.text + '</div>' : '';
+    portEl.innerHTML =
+      '<div class="node" aria-hidden="true">' + port.icon + '</div>' +
+      '<div class="card ' + (pi === 0 ? 'open' : '') + '" data-port="' + pi + '" data-tod="' + port.timeOfDay + '">' +
+        '<div class="scene">' + port.scene() + '<span class="scene-label">' + port.sceneLabel + '</span></div>' +
+        '<div class="card-head" role="button" tabindex="0" aria-expanded="' + (pi === 0) + '">' +
+          '<div class="card-head-text"><div class="card-time">' + port.time + '</div><div class="card-port-en">' + port.en + '</div><div class="card-port-jp">' + port.jp + '</div></div>' +
+          '<div class="chevron" aria-hidden="true">▾</div>' +
+        '</div>' +
+        '<div class="card-body"><div class="card-body-inner"><p class="blurb">' + port.blurb + '</p>' + tasksHtml + secretHtml + '</div></div>' +
+      '</div>';
+    routeEl.appendChild(portEl);
+  });
+
+  const oceanBg = document.getElementById('oceanBg');
+  function setOceanFor(tod) { if (BG_BY_TIME[tod]) oceanBg.style.background = BG_BY_TIME[tod]; }
+
+  document.querySelectorAll('.card-head').forEach(head => {
+    const toggle = () => {
+      const card = head.closest('.card');
+      const body = card.querySelector('.card-body');
+      const isOpen = card.classList.toggle('open');
+      head.setAttribute('aria-expanded', isOpen);
+      body.style.maxHeight = isOpen ? body.scrollHeight + 'px' : '0';
+      if (isOpen) setOceanFor(card.dataset.tod);
+    };
+    head.addEventListener('click', toggle);
+    head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+
+  window.addEventListener('load', () => {
+    const first = document.querySelector('.card.open');
+    if (first) { const body = first.querySelector('.card-body'); body.style.maxHeight = body.scrollHeight + 'px'; setOceanFor(first.dataset.tod); }
+  });
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const cards = [...document.querySelectorAll('.card')];
+      let nearest = null, best = Infinity;
+      cards.forEach(c => { const top = Math.abs(c.getBoundingClientRect().top - 120); if (top < best) { best = top; nearest = c; } });
+      if (nearest) setOceanFor(nearest.dataset.tod);
+      ticking = false;
+    });
+  }, { passive: true });
+
+  document.querySelectorAll('.task').forEach(task => {
+    const toggle = () => {
+      const id = task.dataset.id;
+      state[id] = !state[id];
+      task.classList.toggle('checked', state[id]);
+      task.setAttribute('aria-checked', state[id]);
+      if (state[id]) burst(task);
+      updateLedger();
+      const body = task.closest('.card-body');
+      if (body) body.style.maxHeight = body.scrollHeight + 'px';
+    };
+    task.addEventListener('click', toggle);
+    task.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+
+  const total = allTasks.length;
+  document.getElementById('totalCount').textContent = total;
+
+  function updateLedger() {
+    const done = Object.values(state).filter(Boolean).length;
+    document.getElementById('doneCount').textContent = done;
+    const pct = Math.round((done / total) * 100);
+    document.getElementById('trackFill').style.width = pct + '%';
+    const noteIdx = Math.min(Math.floor((done / total) * NOTES.length), NOTES.length - 1);
+    document.getElementById('ledgerNote').textContent = NOTES[noteIdx];
+    const finale = document.getElementById('finale');
+    finale.style.display = (done === total && total > 0) ? 'block' : 'none';
+    if (done === total) bigBurst();
+  }
+
+  const COLORS = ['#e3b54a', '#a9d6e5', '#a63a2e', '#c89b3c', '#f4ead5'];
+  function burst(el) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    for (let i = 0; i < 8; i++) spark(rect.left + 20, rect.top + 18);
+  }
+  function bigBurst() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < 40; i++) setTimeout(() => spark(window.innerWidth/2, window.innerHeight/3), i * 20);
+  }
+  function spark(x, y) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+    document.body.appendChild(s);
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 80;
+    const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist - 30;
+    s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(0)', opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => s.remove();
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    for (const k in state) state[k] = false;
+    document.querySelectorAll('.task').forEach(t => { t.classList.remove('checked'); t.setAttribute('aria-checked', 'false'); });
+    updateLedger();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  updateLedger();
+</script>
+</body>
+</html>
